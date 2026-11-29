@@ -1,8 +1,8 @@
 class ImmichAccelerator < Formula
   desc "Run Immich compute natively on Apple Silicon"
   homepage "https://github.com/epheterson/immich-apple-silicon"
-  url "https://github.com/epheterson/immich-apple-silicon/archive/refs/tags/v1.18.3.tar.gz"
-  sha256 "81a89e98e523fb1039551bd8abdca69c54e6ec2f9b28bd1977128960bcb15635"
+  url "https://github.com/epheterson/immich-apple-silicon/archive/refs/tags/v1.18.4.tar.gz"
+  sha256 "ad73201fbff1eabba01806f5fb66260506ff2474dd09966cfd07dbf653f32442"
   license "MIT"
 
   resource "ml" do
@@ -11,22 +11,21 @@ class ImmichAccelerator < Formula
   end
 
   resource "native_ml" do
-    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.18.3/immich-ml-native-1.18.3-macos-arm64.tar.gz"
-    sha256 "b93a0bde13abea2b024b37cb979a7abbe4e7fbaa73061ccbe0f05104fc653dd7"
+    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.18.4/immich-ml-native-1.18.4-macos-arm64.tar.gz"
+    sha256 "4a9a887015026735741c6c179289ad804f7be44ed452bb38501786dc1b8af3e8"
   end
 
   resource "service_launcher" do
-    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.18.3/immich-accelerator-service-1.18.3.tar.gz"
-    sha256 "0aad9891e1efc44241f217fa81d15f1f2f3d336df2d47517679573983ab584b9"
+    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.18.4/immich-accelerator-service-1.18.4.tar.gz"
+    sha256 "255f2d4d651349f3100617e872388f2c539e4b93744216295982a59d44690309"
   end
 
   depends_on :macos
   depends_on arch: :arm64
-  # node@22 is the keg-only LTS that satisfies Immich's
+  # node@24 is the keg-only LTS that satisfies Immich's
   # engines.node pin. The default node formula tracks
-  # mainline (currently 25.x) which breaks sharp's native
-  # addons with NODE_MODULE_VERSION mismatches.
-  depends_on "node@22"
+  # mainline, which is past what Immich supports.
+  depends_on "node@24"
   depends_on "vips"
   depends_on "libpq"
   depends_on "python@3.11"
