@@ -1,23 +1,23 @@
 class ImmichAccelerator < Formula
   desc "Run Immich compute natively on Apple Silicon"
   homepage "https://github.com/epheterson/immich-apple-silicon"
-  url "https://github.com/epheterson/immich-apple-silicon/archive/refs/tags/v1.18.4.tar.gz"
-  sha256 "ad73201fbff1eabba01806f5fb66260506ff2474dd09966cfd07dbf653f32442"
+  url "https://github.com/epheterson/immich-apple-silicon/archive/refs/tags/v1.19.0.tar.gz"
+  sha256 "d26020cd4d9dce1eb44c33eb5f78d69dbadc22a61e25f04341b43a0710b48b56"
   license "MIT"
 
   resource "ml" do
-    url "https://github.com/epheterson/immich-ml-metal/archive/31ae4e17159795532dd57c183dbc6a18c7d9b95d.tar.gz"
-    sha256 "23fc1b5ce5888d7e0177a1f09c8b49b67768e4d270d85a84f1797febcb977ea9"
+    url "https://github.com/epheterson/immich-ml-metal/archive/958a80e609b90bcd9003add75d38c8be7aa1afb9.tar.gz"
+    sha256 "36e9ab22021f052b6710ed9c0c8c0e2e318c4f78df8388ad23cfb63b5ec0d705"
   end
 
   resource "native_ml" do
-    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.18.4/immich-ml-native-1.18.4-macos-arm64.tar.gz"
-    sha256 "4a9a887015026735741c6c179289ad804f7be44ed452bb38501786dc1b8af3e8"
+    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.19.0/immich-ml-native-1.19.0-macos-arm64.tar.gz"
+    sha256 "3256f0f9d3bd6625e6d7dc4c0f066c328e2a981b2ae0df3ffe895e3bf9b5194a"
   end
 
   resource "service_launcher" do
-    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.18.4/immich-accelerator-service-1.18.4.tar.gz"
-    sha256 "255f2d4d651349f3100617e872388f2c539e4b93744216295982a59d44690309"
+    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.19.0/immich-accelerator-service-1.19.0.tar.gz"
+    sha256 "130aaf0bbf36c175b24a15cb9d06d46f42f5f8a7f9a17ce348996826a86f400f"
   end
 
   depends_on :macos
@@ -28,7 +28,7 @@ class ImmichAccelerator < Formula
   depends_on "node@24"
   depends_on "vips"
   depends_on "libpq"
-  depends_on "python@3.11"
+  depends_on "python@3.13"
   # GNU gzip for gzip --rsyncable. Apple's BSD gzip does
   # not support that flag, and Immich's database-backup
   # service pipes pg_dump stdout through it.
@@ -49,13 +49,13 @@ class ImmichAccelerator < Formula
     # third-party deps (fastapi, uvicorn - required by the
     # dashboard and already pinned in ml/requirements.txt).
     # Prevents ModuleNotFoundError on fresh installs where
-    # Homebrew's python3.11 has no extra packages. (Issue #17.)
+    # Homebrew's python3.13 has no extra packages. (Issue #17.)
     (bin/"immich-accelerator").write <<~SH
       #!/bin/bash
-      VENV_PY="#{libexec}/ml/venv/bin/python3.11"
+      VENV_PY="#{libexec}/ml/venv/bin/python3"
       if [ ! -x "\$VENV_PY" ]; then
         echo "immich-accelerator: ML venv missing or broken (expected: \$VENV_PY)." >&2
-        echo "This usually means post_install failed during brew install/upgrade." >&2
+        echo "This usually means the post-install step failed during brew install/upgrade." >&2
         echo "Fix with: brew reinstall immich-accelerator" >&2
         exit 1
       fi
@@ -70,45 +70,24 @@ class ImmichAccelerator < Formula
     SH
   end
 
-  def post_install
-    # ML venv in post_install avoids Homebrew dylib fixup on
-    # Rust-compiled Python extensions (pydantic_core, tokenizers).
-    # The CLI wrapper also runs through this venv - its existence
-    # is load-bearing for every subcommand, not just ML.
-    ml_dir = libexec/"ml"
-    venv_py = ml_dir/"venv/bin/python3.11"
-    system Formula["python@3.11"].opt_bin/"python3.11", "-m", "venv", ml_dir/"venv"
-    # The ML deps are a large download (torch, pulled in by mlx_clip, is a
-    # few hundred MB), so a flaky connection is the common install failure
-    # (issues #17, #105). Retry once so a transient blip self-recovers; a
-    # deterministic failure still raises on the second try.
-    tries = 0
-    begin
-      tries += 1
-      system venv_py, "-m", "pip", "install", "-r", ml_dir/"requirements.txt"
-    rescue
-      retry if tries < 2
-      raise
+  # The ML venv is built after install by scripts/build-ml-venv.sh, which
+  # also fails the install loudly if the venv is missing anything (#17,
+  # #105). Homebrew 7 deprecated post_install for post_install_steps; a
+  # Homebrew old enough not to have it still gets post_install.
+  if respond_to?(:post_install_steps)
+    post_install_steps do
+      run "/bin/bash",
+          args:           ["{{libexec}}/scripts/build-ml-venv.sh",
+                           "{{HOMEBREW_PREFIX}}/opt/python@3.13/bin/python3.13", "{{libexec}}"],
+          print_stdout:   true,
+          network_access: true,
+          writable_paths: ["{{libexec}}/ml"]
     end
-    # Fail the install LOUDLY if the venv still lacks what the CLI, dashboard
-    # and ML service need, instead of shipping a venv that exists but is
-    # missing deps and only errors at runtime with ModuleNotFoundError
-    # (issues #17, #105). system aborts on non-zero, so a broken install is
-    # visible and "brew reinstall immich-accelerator" fixes it.
-    verify_ml_venv venv_py
-  end
-
-  # Single source of truth for "the venv has what the CLI, dashboard and ML
-  # service need." Called at install time (to fail a broken install loudly)
-  # and from brew test. Imports the load-bearing packages and builds the
-  # dashboard app, so a partial pip install (missing fastapi/uvicorn, or a
-  # broken compiled mlx.core / torch via mlx_clip) is caught rather than
-  # crashing at runtime (#17, #105). NOTE: no backticks in this heredoc,
-  # they are command substitution and corrupt the generated formula. Uses
-  # import mlx.core, not bare import mlx (an empty namespace that imports
-  # even when the compiled extension is missing).
-  def verify_ml_venv(venv_py)
-    system venv_py, "-c", "import sys; sys.path.insert(0, '#{libexec}'); import fastapi, uvicorn; import mlx.core, mlx.nn; import mlx_clip; from immich_accelerator.dashboard import create_app; create_app({'version':'test','immich_url':'http://x','api_key':''})"
+  else
+    def post_install
+      system "/bin/bash", libexec/"scripts/build-ml-venv.sh",
+             Formula["python@3.13"].opt_bin/"python3.13", libexec
+    end
   end
 
   def caveats
@@ -135,6 +114,7 @@ class ImmichAccelerator < Formula
     # so we catch ModuleNotFoundError on fastapi/uvicorn at
     # brew audit / brew test time instead of in the wild.
     assert_match "immich-accelerator", shell_output("#{bin}/immich-accelerator --version")
-    verify_ml_venv "#{libexec}/ml/venv/bin/python3.11"
+    system "/bin/bash", libexec/"scripts/build-ml-venv.sh", "--verify",
+           Formula["python@3.13"].opt_bin/"python3.13", libexec
   end
 end
