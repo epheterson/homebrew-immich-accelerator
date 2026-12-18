@@ -1,8 +1,8 @@
 class ImmichAccelerator < Formula
   desc "Run Immich compute natively on Apple Silicon"
   homepage "https://github.com/epheterson/immich-apple-silicon"
-  url "https://github.com/epheterson/immich-apple-silicon/archive/refs/tags/v1.19.3.tar.gz"
-  sha256 "1034b9beba6029026d92f715c29439ef7887a3072fcac57c8845b81b112cbcaf"
+  url "https://github.com/epheterson/immich-apple-silicon/archive/refs/tags/v1.20.0.tar.gz"
+  sha256 "8fde2723c4061f271c683fe1ad5c94f015032bef69b4d5532e060482647983b0"
   license "MIT"
 
   resource "ml" do
@@ -11,13 +11,18 @@ class ImmichAccelerator < Formula
   end
 
   resource "native_ml" do
-    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.19.3/immich-ml-native-1.19.3-macos-arm64.tar.gz"
-    sha256 "2f09306d8f06595744555f33f998c579d2403a372442ab3aa9082e14b371cd96"
+    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.20.0/immich-ml-native-1.20.0-macos-arm64.tar.gz"
+    sha256 "97231f22ea1f9927c9668c4faaefab66d9fd5e7955fc265cd5f14bcd5bbe4b34"
+  end
+
+  resource "native_core" do
+    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.20.0/immich-native-core-1.20.0-macos-arm64.tar.gz"
+    sha256 "fd6ee96ca4f83a54548461c0d988fc66550b49cef66ecf7f0392da115c3b0300"
   end
 
   resource "service_launcher" do
-    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.19.3/immich-accelerator-service-1.19.3.tar.gz"
-    sha256 "05c731895bdf1e439ecbb2e4956123df808de232bf843e5d4a4830113a1de25d"
+    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.20.0/immich-accelerator-service-1.20.0.tar.gz"
+    sha256 "c498ffbc969d89ea894183964bcd71bf3ec878ccd612774d4349852b6ca7d538"
   end
 
   depends_on :macos
@@ -41,6 +46,9 @@ class ImmichAccelerator < Formula
     end
     resource("native_ml").stage do
       (libexec/"native-ml").install Dir["*"]
+    end
+    resource("native_core").stage do
+      (libexec/"native-core").install Dir["*"]
     end
     resource("service_launcher").stage do
       libexec.install Dir["*"]
