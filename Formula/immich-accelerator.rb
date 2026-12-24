@@ -1,31 +1,31 @@
 class ImmichAccelerator < Formula
   desc "Run Immich compute natively on Apple Silicon"
   homepage "https://github.com/epheterson/immich-apple-silicon"
-  url "https://github.com/epheterson/immich-apple-silicon/archive/refs/tags/v1.20.1.tar.gz"
-  sha256 "8ebeedcad996fd5b1ca6c4579a38c9f10297194ec5abd1299b6209d58b8f129d"
+  url "https://github.com/epheterson/immich-apple-silicon/archive/refs/tags/v1.21.0.tar.gz"
+  sha256 "e5b0f583079ba51140ba658c63167440187fb1c9c1bcba3f0e750b5b523bbf13"
   license "MIT"
 
   resource "ml" do
-    url "https://github.com/epheterson/immich-ml-metal/archive/275b96594ee6afb4f8a1270bfc53801eef99c749.tar.gz"
-    sha256 "5fe181e2611f313a6e27d06dae83ec429c9c25df2efdf96d74aa52201b879fe7"
+    url "https://github.com/epheterson/immich-ml-metal/archive/f3a24be4da10df81da64391689ba0288f05c8bf3.tar.gz"
+    sha256 "d55338a0c445f8663feaea3cfd9e160597e705ab429408bf11c77fd24296e5be"
   end
 
   resource "native_ml" do
-    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.20.1/immich-ml-native-1.20.1-macos-arm64.tar.gz"
-    sha256 "41eb3a61ed441933f82ce5ded78ca84157d888acd1603ebc008c76790caab959"
+    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.21.0/immich-ml-native-1.21.0-macos-arm64.tar.gz"
+    sha256 "30158843f4b878c5533c11b1d90a3d1549d2caeab70e5289a7725f4b999f478c"
   end
 
   resource "native_core" do
-    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.20.1/immich-native-core-1.20.1-macos-arm64.tar.gz"
-    sha256 "d26ef206dd49cfaa208a8d335d169a5c36da8fdd340eeeb50fcc20bfcb713445"
+    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.21.0/immich-native-core-1.21.0-macos-arm64.tar.gz"
+    sha256 "757e7d90022c41ca9bcce680821899041735f5c213186cdd0b3c83f688a82804"
   end
 
   resource "service_launcher" do
-    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.20.1/immich-accelerator-service-1.20.1.tar.gz"
-    sha256 "a30bf95b17c27413e75dea1b3843456b7bedfecbcca76c8c8d495f910f77517c"
+    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.21.0/immich-accelerator-service-1.21.0.tar.gz"
+    sha256 "e7e073f1b2436a9b2593aace5a6a06b52dfa3ae31d8b659ff8f14338ced21171"
   end
 
-  depends_on :macos
+  depends_on macos: :sequoia
   depends_on arch: :arm64
   # node@24 is the keg-only LTS that satisfies Immich's
   # engines.node pin. The default node formula tracks
