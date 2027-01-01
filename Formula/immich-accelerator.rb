@@ -1,8 +1,8 @@
 class ImmichAccelerator < Formula
   desc "Run Immich compute natively on Apple Silicon"
   homepage "https://github.com/epheterson/immich-apple-silicon"
-  url "https://github.com/epheterson/immich-apple-silicon/archive/refs/tags/v1.21.1.tar.gz"
-  sha256 "a9c13f736e77415ddd0d81cec2825a0e4307066398c52caeef75a1d219e00f00"
+  url "https://github.com/epheterson/immich-apple-silicon/archive/refs/tags/v1.21.2.tar.gz"
+  sha256 "9b8e573f61efc8c8f5bd0b3fde0c19719d4b0b73618d79bf814c534047115b1d"
   license "MIT"
 
   resource "ml" do
@@ -11,18 +11,18 @@ class ImmichAccelerator < Formula
   end
 
   resource "native_ml" do
-    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.21.1/immich-ml-native-1.21.1-macos-arm64.tar.gz"
-    sha256 "986abb5f8f1833af99e1951188f6a0ea2a5d9ef29e5d600210970ed899974bd4"
+    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.21.2/immich-ml-native-1.21.2-macos-arm64.tar.gz"
+    sha256 "cc34b4e2e6334a9fedddd3e7739961ec2fa0d302d9532efb99f43fb34940019a"
   end
 
   resource "native_core" do
-    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.21.1/immich-native-core-1.21.1-macos-arm64.tar.gz"
-    sha256 "704af63e0b60abff6f89d205a568fede138a39c30dde1e6a2c8cde80cce7ffc1"
+    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.21.2/immich-native-core-1.21.2-macos-arm64.tar.gz"
+    sha256 "8b084bd7693f6e275ee660cf1cafd072cb1ce3a73c263e63b6ef5bc0a8b61faa"
   end
 
   resource "service_launcher" do
-    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.21.1/immich-accelerator-service-1.21.1.tar.gz"
-    sha256 "f0c095ebf8109537111908126e9d9ad77d4247f37e6d76e77c487735d6fa83d6"
+    url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.21.2/immich-accelerator-service-1.21.2.tar.gz"
+    sha256 "d3b7d8859599c513c7218e683f52ee1fffa6665666c069f2363d87a93e3467f6"
   end
 
   depends_on macos: :sequoia

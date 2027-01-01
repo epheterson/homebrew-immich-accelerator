@@ -1,8 +1,8 @@
 cask "immich-accelerator-menubar" do
-  version "1.21.1"
-  sha256 "994615ef30fb865378c781c175ba6a9991ad5d286e8439ab02a3564060ebe172"
+  version "1.21.2"
+  sha256 "c0cce18ba469fd3df9a93a7ec467cfe50e58c5cd03ee3e46546b8f96f3c6af0b"
 
-  url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.21.1/immich-accelerator-menubar-1.21.1.zip"
+  url "https://github.com/epheterson/immich-apple-silicon/releases/download/v1.21.2/immich-accelerator-menubar-1.21.2.zip"
   name "Immich Accelerator Menu Bar"
   desc "Menu-bar status and controls for Immich Accelerator"
   homepage "https://github.com/epheterson/immich-apple-silicon"
